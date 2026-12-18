@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+      annotations:   # 配置一变就自动滚动更新，解决第三课的坑
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      containers:
+      - name: web
+        image: {{ .Values.image }}
+        envFrom:
+        - configMapRef:
+            name: {{ .Release.Name }}
+        readinessProbe:
+          httpGet: { path: /, port: 80 }
+        livenessProbe:
+          httpGet: { path: /, port: 80 }
+          initialDelaySeconds: 10
+        resources:
+          requests: { cpu: 100m, memory: 64Mi }
+          limits: { memory: 128Mi }

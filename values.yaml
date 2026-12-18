@@ -1,0 +1,4 @@
+replicaCount: 2
+image: nginx:1.28
+appEnv: dev
+host: shop.local
